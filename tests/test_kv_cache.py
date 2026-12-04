@@ -1,9 +1,11 @@
 """Auto-generated tests for ML Inference Optimization & KV-Cache Management."""
 import sys
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
-from apple_ane_kv_quantizer.core import KVCacheConfig, ReasoningBudget, QuantizationPlanner
+from apple_ane_kv_quantizer.core import KVCacheConfig, QuantizationPlanner, ReasoningBudget
+
 
 def test_bytes_per_token():
     cfg = KVCacheConfig(num_layers=32, num_heads=32, head_dim=128, max_seq_len=4096)
@@ -34,8 +36,9 @@ def test_cost_ratio():
 
 def test_quantization_planner():
     cfg = KVCacheConfig(num_layers=80, num_heads=64, head_dim=128, max_seq_len=32768)
-    dtype = QuantizationPlanner.plan(cfg, target_gb=8.0)
-    assert dtype is not None
+    # 20 GiB needed for int4; 8 GiB must fail closed (None), 24 GiB selects int4.
+    assert QuantizationPlanner.plan(cfg, target_gb=8.0) is None
+    assert QuantizationPlanner.plan(cfg, target_gb=24.0) == "int4"
 
 def test_compression_ratio():
     assert QuantizationPlanner.compression_ratio("fp16", "int8") == 2.0

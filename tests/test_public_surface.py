@@ -6,7 +6,8 @@ README = ROOT / "README.md"
 
 def test_readme_uses_real_paths_and_modeled_evidence_token() -> None:
     text = README.read_text(encoding="utf-8")
-    assert "src/apple_ane_kv_quantizer.py" in text
+    assert "src/apple_ane_kv_quantizer/estimator.py" in text
+    assert "src/apple_ane_kv_quantizer/tensor_quant.py" in text
     assert "src/quantizer.go" in text
     assert "src/MetalComputeEngine.swift" in text
     assert "MODELED_SCENARIO_NOT_HARDWARE_MEASUREMENT" in text

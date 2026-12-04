@@ -30,7 +30,6 @@ class AppleANEKVQuantizer:
         The method preserves the historical public API name for compatibility, but
         it performs deterministic arithmetic only. ``target_bits`` may be 4 or 8.
         """
-
         if tokens_count <= 0:
             raise ValueError("tokens_count must be positive")
         if hidden_dim <= 0:

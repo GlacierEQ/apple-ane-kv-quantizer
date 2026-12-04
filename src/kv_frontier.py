@@ -8,9 +8,10 @@ real tradeoffs remain visible instead of being collapsed into a single magic sco
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from math import ceil, isfinite
-from typing import Iterable, Literal
+from typing import Literal
 
 EVIDENCE_STATE = "MODELED_KV_FRONTIER_NOT_HARDWARE_OR_QUALITY_MEASUREMENT"
 _ALLOWED_BITS = (4, 8, 16)
@@ -72,7 +73,7 @@ class KVPlan:
     def memory_mb(self) -> float:
         return self.memory_bytes / (1024 * 1024)
 
-    def dominates(self, other: "KVPlan") -> bool:
+    def dominates(self, other: KVPlan) -> bool:
         """Pareto dominance over cost dimensions.
 
         Lower memory, transfer time, precision pressure, and coordination cost are
@@ -91,8 +92,8 @@ class KVPlan:
             other.precision_pressure,
             other.coordination_cost,
         )
-        return all(left <= right for left, right in zip(mine, theirs)) and any(
-            left < right for left, right in zip(mine, theirs)
+        return all(left <= right for left, right in zip(mine, theirs, strict=True)) and any(
+            left < right for left, right in zip(mine, theirs, strict=True)
         )
 
     def to_dict(self) -> dict[str, object]:

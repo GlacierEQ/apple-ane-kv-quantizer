@@ -67,7 +67,9 @@ This adds the missing on-device trust layer around the KV planner without preten
 
 The runnable proof surfaces are:
 
-- `src/apple_ane_kv_quantizer.py` for the original deterministic storage/transfer estimator;
+- `src/apple_ane_kv_quantizer/estimator.py` for the original deterministic storage/transfer estimator;
+- `src/apple_ane_kv_quantizer/tensor_quant.py` for real bit-packed INT4 (2 nibbles/byte) and INT8 per-group tensor quantization, streaming attention-sink `HybridKVCache`, and scaled dot-product attention fidelity evaluation;
+- `scripts/kv_benchmark.py` for executable real-tensor compression, cosine similarity, SNR (dB), and throughput benchmarking;
 - `src/kv_frontier.py` for workload topology, candidate generation, constraints, Pareto frontier, selection, and refusal;
 - `tests/test_ane.py` for the original model;
 - `tests/test_kv_frontier.py` for full-footprint arithmetic, hybrid plans, frontier non-domination, and adversarial failure inputs;
@@ -92,7 +94,9 @@ The frontier planner additionally models the transformer cache topology that the
 
 | Surface | Current evidence-bound role |
 |---|---|
-| `src/apple_ane_kv_quantizer.py` | Backward-compatible deterministic storage/transfer estimator |
+| `src/apple_ane_kv_quantizer/estimator.py` | Backward-compatible deterministic storage/transfer estimator |
+| `src/apple_ane_kv_quantizer/tensor_quant.py` | Real bit-packed INT4/INT8 per-group quantizer, streaming `HybridKVCache`, and scaled dot-product attention fidelity engine |
+| `scripts/kv_benchmark.py` | Executable real-tensor benchmark CLI (compression ratio, cosine similarity, SNR dB, pack/attend latency) |
 | `src/kv_frontier.py` | Adaptive recency-tiered planner, constraints, Pareto frontier, fail-closed selection |
 | `scripts/kv_plan.py` | Executable planner CLI + JSON artifact + SHA-256 receipt |
 | `tests/test_ane.py` | Regression tests for 4-bit/8-bit estimates and fail-closed inputs |

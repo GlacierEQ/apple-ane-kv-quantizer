@@ -20,7 +20,7 @@
     },
     "CENTRAL_MECHANISM_PRESENT": {
       "status": "PASS",
-      "evidence": "src/apple_ane_kv_quantizer.py + src/kv_frontier.py + src/on_device_authority.py"
+      "evidence": "src/apple_ane_kv_quantizer/estimator.py + src/apple_ane_kv_quantizer/tensor_quant.py + src/kv_frontier.py + src/on_device_authority.py"
     },
     "PRIOR_EXACT_HEAD_PROOF": {
       "status": "PASS",

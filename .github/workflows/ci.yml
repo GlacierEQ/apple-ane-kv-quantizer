@@ -7,7 +7,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
       - run: pip install pytest ruff
       - run: PYTHONPATH=src pytest tests/ -v
-      - run: ruff check src/ tests/
+      - run: python scripts/verify_public_truth.py
+      - run: python scripts/kv_benchmark.py --seq-len 128 --head-dim 64
+      - run: ruff check src/ tests/ scripts/kv_benchmark.py
