@@ -6,6 +6,7 @@ Never import-only, class-name-only, field-echo, or sample-string theater.
 """
 
 from __future__ import annotations
+
 import importlib
 import inspect
 import json
@@ -232,7 +233,7 @@ def _try_import():
         try:
             return importlib.import_module(name), name
         except Exception as e:
-            errors.append("%s: %s: %s" % (name, type(e).__name__, e))
+            errors.append(f"{name}: {type(e).__name__}: {e}")
     raise ImportError("; ".join(errors))
 
 
@@ -401,7 +402,7 @@ def _build_dataclass_sample(cls, mod=None):
             kwargs[name] = 1
         elif _ann_has_type(al, "str"):
             # use distinctive non-field-echo sample
-            kwargs[name] = "sample_%s" % name
+            kwargs[name] = f"sample_{name}"
         elif any(
             _ann_has_type(al, t)
             for t in ("list", "set", "tuple", "sequence", "iterable", "frozenset")
@@ -528,7 +529,7 @@ def _sample_args(fn, mod):
             elif p.name == "capability":
                 simple.append("read")
             else:
-                simple.append("sample_%s" % p.name)
+                simple.append(f"sample_{p.name}")
         else:
             cls = (
                 resolved
@@ -725,7 +726,7 @@ def _construct(cls, mod):
         elif _ann_has_type(al, "int"):
             args.append(1)
         elif _ann_has_type(al, "str"):
-            args.append("sample_%s" % p.name)
+            args.append(f"sample_{p.name}")
         else:
             resolved = _resolve_type(p.annotation, mod)
             if resolved is not None and inspect.isclass(resolved):
@@ -799,7 +800,7 @@ def _smoke(mod):
             if hit:
                 return hit
         # any other public callable method (not dunder / not dataclass helpers)
-        for meth, m in inspect.getmembers(inst, callable):
+        for meth, _m in inspect.getmembers(inst, callable):
             if meth.startswith("_") or meth in _PREFERRED_METHS:
                 continue
             if meth in {"from_dict", "to_dict", "copy", "replace"}:
@@ -824,7 +825,7 @@ def _smoke(mod):
             return hit
 
     public = [n for n in dir(mod) if not n.startswith("_")]
-    raise RuntimeError("no content-checked mechanism CALL; public=%s" % (public[:12],))
+    raise RuntimeError(f"no content-checked mechanism CALL; public={public[:12]}")
 
 
 def main() -> int:
